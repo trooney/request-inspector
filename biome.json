@@ -1,0 +1,50 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.4.16/schema.json",
+  "files": {
+    "includes": [
+      "**",
+      "!dist",
+      "!.next",
+      "!node_modules",
+      "!.pnpm-store",
+      "!.env",
+      "!.agents",
+      "!coverage",
+      "!test-results",
+      "!playwright-report",
+      "!blob-report",
+      "!.devtools",
+      "!runs",
+      "!artifacts",
+      "!captures"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "lineWidth": 120
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "a11y": "off",
+      "style": {
+        "noNestedTernary": "error"
+      },
+      "complexity": {
+        "useSimplifiedLogicExpression": "error",
+        "useOptionalChain": "error",
+        "noExtraBooleanCast": "error"
+      },
+      "nursery": {
+        "useMathMinMax": "error"
+      }
+    }
+  }
+}

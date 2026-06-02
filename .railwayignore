@@ -1,0 +1,17 @@
+.env
+.env.local
+.env.keys
+.dotenvx-build
+node_modules
+.next
+captures
+coverage
+test-results
+playwright-report
+runs
+artifacts
+.git
+.vercel
+*.log
+*.tsbuildinfo
+.DS_Store

@@ -1,0 +1,27 @@
+schema: spec-driven
+
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+# Add your tech stack, conventions, style guides, domain knowledge, etc.
+# Example:
+#   context: |
+#     Tech stack: TypeScript, React, Node.js
+#     We use conventional commits
+#     Domain: e-commerce platform
+
+context: |
+  Tech stack: TypeScript, React, Next.js, Tailwind CSS, Vercel AI SDK, Vercel AI Elements
+  Style: Biome, strict TypeScript
+
+  When exploring or proposing changes, inspect existing OpenSpec specs and
+  relevant code before drafting. For non-trivial changes, first surface a
+  concise discovery brief:
+  - Existing behavior and code/spec anchors
+  - Desired behavior implied by the request
+  - Behavior-preservation or parity requirements
+  - Assumptions being made
+  - Open questions that cannot be answered from code/specs
+
+  Prefer investigating answerable questions in the codebase before asking the
+  user. Do not block on questions unless the answer materially changes scope or
+  correctness.

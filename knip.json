@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["app/**/*.{ts,tsx}", "components/**/*.test.{ts,tsx}", "e2e/**/*.ts", "lib/**/*.test.ts"],
+  "project": ["app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}", "e2e/**/*.ts", "lib/**/*.ts", "*.config.{ts,mjs}"],
+  "ignoreDependencies": ["@secretlint/secretlint-rule-preset-recommend", "secretlint", "tailwindcss", "tw-animate-css"]
+}
