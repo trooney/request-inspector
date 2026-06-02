@@ -1,3 +1,4 @@
+import { nanoid } from "nanoid";
 import type { InspectorUIMessage } from "./inspector-agent";
 
 /**
@@ -31,7 +32,7 @@ export function createFixedMessage(
   kind: FixedMessageKind,
 ): InspectorUIMessage {
   return {
-    id: `fixed-${kind}-${crypto.randomUUID()}`,
+    id: `fixed-${kind}-${nanoid()}`,
     role,
     parts: [{ type: "text", text }],
     metadata: { authored: "app", kind } satisfies FixedMessageMetadata,

@@ -3,7 +3,7 @@ import { type InferAgentUIMessage, ToolLoopAgent } from "ai";
 import { z } from "zod";
 import { getCaptureSummary } from "../captures/capture-store";
 import { CONFIG } from "../config";
-import { ROLES } from "../constants";
+import { LENSES, ROLES } from "../constants";
 import { renderRoleSystemPrompt } from "../prompts/render";
 import { summarizeCaptureEvidence } from "../resources/resolve-resource";
 import { captureIdSchema, lensSchema, resourceRefSchema, roleSchema } from "../validation";
@@ -30,7 +30,7 @@ export const inspectorAgent = new ToolLoopAgent({
         const summary = getCaptureSummary(options.captureId);
         if (summary) {
           const activeRole = options.role || ROLES.DEVELOPER;
-          const activeLens = options.lens || "performance";
+          const activeLens = options.lens || LENSES.GENERAL_KNOWLEDGE;
           instructions = renderRoleSystemPrompt({
             role: activeRole,
             lens: activeLens,
@@ -54,13 +54,14 @@ export const inspectorAgent = new ToolLoopAgent({
       instructions,
       providerOptions: {
         openai: {
+          store: false,
           reasoningSummary: "auto",
           reasoningEffort: "medium",
         },
       },
       experimental_context: {
         captureId: options.captureId,
-        lens: options.lens || "performance",
+        lens: options.lens || LENSES.GENERAL_KNOWLEDGE,
         role: options.role || ROLES.DEVELOPER,
       },
     };

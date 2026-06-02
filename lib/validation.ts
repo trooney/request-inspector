@@ -5,7 +5,13 @@ import { RESOURCE_KIND_VALUES, RESOURCE_TABLE_VALUES } from "./types";
 
 export const roleSchema = z.enum([ROLES.DEVELOPER, ROLES.CUSTOMER_SUCCESS, ROLES.BUSINESS_DEVELOPMENT]);
 
-export const lensSchema = z.enum([LENSES.PERFORMANCE, LENSES.SECURITY, LENSES.RELIABILITY, LENSES.PRIVACY]);
+export const lensSchema = z.enum([
+  LENSES.GENERAL_KNOWLEDGE,
+  LENSES.PERFORMANCE,
+  LENSES.SECURITY,
+  LENSES.RELIABILITY,
+  LENSES.PRIVACY,
+]);
 
 export const captureIdSchema = z.string().regex(CAPTURE_ID_PATTERN, "Invalid capture ID.");
 

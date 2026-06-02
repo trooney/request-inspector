@@ -1,8 +1,10 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV !== "production";
+
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["192.168.2.95", "127.0.0.1"],
+  allowedDevOrigins: isDev ? ["192.168.2.95", "192.168.2.86", "127.0.0.1"] : [],
   devIndicators: {
     position: "bottom-right",
   },

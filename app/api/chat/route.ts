@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { createAgentUIStreamResponse, safeValidateUIMessages } from "ai";
 import { z } from "zod";
 import { type InspectorUIMessage, inspectorAgent } from "@/lib/ai/inspector-agent";
+import { sanitizeUIMessages } from "@/lib/ai/sanitize-ui-messages";
 import { getReadyCapture } from "@/lib/api/route-helpers";
 import { writeCaptureTranscript } from "@/lib/captures/capture-store";
 import { CONFIG } from "@/lib/config";
@@ -108,7 +109,9 @@ export async function POST(req: Request) {
       });
     }
 
-    const textBudget = checkUserTextBudget(validatedMessages.data);
+    const sanitizedMessages = sanitizeUIMessages(validatedMessages.data);
+
+    const textBudget = checkUserTextBudget(sanitizedMessages);
     if (!textBudget.ok) {
       console.error("Chat request text exceeded configured limit.", {
         captureId,
@@ -119,7 +122,7 @@ export async function POST(req: Request) {
       return jsonError("Chat request is too large.", 400);
     }
 
-    const verdict = await inspectUserMessagesWithModeration(validatedMessages.data);
+    const verdict = await inspectUserMessagesWithModeration(sanitizedMessages);
     if (!verdict.ok) {
       if (verdict.reason === "moderation_unavailable") {
         appendCaptureLog(captureId, "chat.moderation_failed", { requestId });
@@ -137,10 +140,18 @@ export async function POST(req: Request) {
 
     appendCaptureLog(captureId, "chat.requested", {
       requestId,
-      messageCount: validatedMessages.data.length,
+      messageCount: sanitizedMessages.length,
       role,
       lens,
       selectedResource,
+    });
+    console.info("OpenAI runtime configuration", {
+      requestId,
+      hasOpenAiApiKey: Boolean(process.env.OPENAI_API_KEY?.trim()),
+      defaultModel: CONFIG.DEFAULT_MODEL,
+      focusItemsModel: CONFIG.FOCUS_ITEMS_MODEL,
+      moderationModel: CONFIG.MODERATION_MODEL,
+      nodeEnv: process.env.NODE_ENV,
     });
 
     let selectedResourceContext: string | undefined;
@@ -175,7 +186,7 @@ export async function POST(req: Request) {
 
     return createAgentUIStreamResponse({
       agent: inspectorAgent,
-      uiMessages: validatedMessages.data,
+      uiMessages: sanitizedMessages,
       abortSignal: req.signal,
       sendReasoning: true,
       onStepFinish: (step) => {
@@ -192,7 +203,7 @@ export async function POST(req: Request) {
         });
       },
       onFinish: ({ messages: finishedMessages, responseMessage, finishReason, isAborted }) => {
-        writeCaptureTranscript(captureId, finishedMessages);
+        writeCaptureTranscript(captureId, sanitizeUIMessages(finishedMessages));
         appendCaptureLog(captureId, "agent.run_completed", {
           requestId,
           finishReason,

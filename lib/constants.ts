@@ -6,6 +6,7 @@ export const RESOURCE_CATEGORIES = {
 export type ResourceCategory = (typeof RESOURCE_CATEGORIES)[keyof typeof RESOURCE_CATEGORIES];
 
 export const LENSES = {
+  GENERAL_KNOWLEDGE: "general knowledge",
   PERFORMANCE: "performance",
   SECURITY: "security",
   RELIABILITY: "reliability",

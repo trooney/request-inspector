@@ -225,6 +225,97 @@ describe("POST /api/chat", () => {
     );
   });
 
+  it("strips OpenAI-hosted response state from validated messages before invoking the agent", async () => {
+    const assistantMessage = {
+      id: "assistant-1",
+      role: "assistant",
+      providerMetadata: {
+        openai: {
+          responseId: "resp_123",
+        },
+      },
+      parts: [
+        { type: "text", text: "Here is the first pass." },
+        {
+          type: "reasoning",
+          id: "rs_123",
+          providerOptions: {
+            openai: {
+              itemId: "rs_123",
+            },
+          },
+        },
+      ],
+    };
+    safeValidateUIMessagesMock.mockResolvedValue({
+      success: true,
+      data: [userMessage, assistantMessage],
+    });
+
+    await POST(
+      chatRequest({
+        messages: [userMessage, assistantMessage],
+        captureId: "capture-1",
+      }),
+    );
+
+    expect(createAgentUIStreamResponseMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        uiMessages: [
+          userMessage,
+          {
+            id: "assistant-1",
+            role: "assistant",
+            parts: [{ type: "text", text: "Here is the first pass." }, { type: "reasoning" }],
+          },
+        ],
+      }),
+    );
+  });
+
+  it("writes a sanitized transcript after the agent run completes", async () => {
+    createAgentUIStreamResponseMock.mockImplementation(({ onFinish }) => {
+      onFinish({
+        messages: [
+          userMessage,
+          {
+            id: "assistant-1",
+            role: "assistant",
+            providerMetadata: {
+              openai: {
+                responseId: "resp_123",
+              },
+            },
+            parts: [{ type: "reasoning", id: "rs_123" }],
+          },
+        ],
+        responseMessage: {
+          id: "assistant-1",
+          parts: [{ type: "text", text: "Done." }],
+        },
+        finishReason: "stop",
+        isAborted: false,
+      });
+      return new Response("stream");
+    });
+
+    await POST(
+      chatRequest({
+        messages: [userMessage],
+        captureId: "capture-1",
+      }),
+    );
+
+    expect(writeCaptureTranscriptMock).toHaveBeenCalledWith("capture-1", [
+      userMessage,
+      {
+        id: "assistant-1",
+        role: "assistant",
+        parts: [{ type: "reasoning" }],
+      },
+    ]);
+  });
+
   it("returns a controlled 400 when UI message validation fails", async () => {
     safeValidateUIMessagesMock.mockResolvedValue({ success: false, error: new Error("invalid tool part") });
 

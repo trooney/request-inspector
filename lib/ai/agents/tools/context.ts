@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ROLES } from "../../../constants";
+import { LENSES, ROLES } from "../../../constants";
 import {
   captureIdSchema,
   lensSchema,
@@ -10,7 +10,7 @@ import {
 
 export const toolContextSchema = z.object({
   captureId: captureIdSchema,
-  lens: lensSchema.default("performance"),
+  lens: lensSchema.default(LENSES.GENERAL_KNOWLEDGE),
   role: roleSchema.default(ROLES.DEVELOPER),
 });
 

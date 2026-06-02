@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LENSES } from "../constants";
 import type { RoleSystemPromptContext } from "./context";
 import { renderAnswerSelectedResource, renderRoleSystemPrompt } from "./render";
 
@@ -79,6 +80,17 @@ describe("renderRoleSystemPrompt", () => {
     expect(prompt).toContain("Response mode: **selected-resource**.");
     expect(prompt).toContain("Selected resource: **request 1**.");
     expect(prompt).toContain("You are answering with selected-resource context.");
+  });
+
+  it("treats general knowledge as capture-wide guidance instead of a selected finder lens", () => {
+    const prompt = renderRoleSystemPrompt({
+      ...baseContext,
+      lens: LENSES.GENERAL_KNOWLEDGE,
+    });
+
+    expect(prompt).toContain("The selected focus is: **general knowledge**.");
+    expect(prompt).toContain("Analyze the network traffic at capture scope.");
+    expect(prompt).toContain("skip the finder-first flow above unless the user explicitly asks for a specific lens");
   });
 
   it("includes each role's next-action bias", () => {

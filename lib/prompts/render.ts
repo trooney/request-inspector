@@ -1,22 +1,21 @@
-import path from "node:path";
 import nunjucks from "nunjucks";
+import { answerSelectedResourceTemplate } from "./answer-selected-resource-template";
 import type { AnswerSelectedResourceContext, FocusItemsCurateContext, RoleSystemPromptContext } from "./context";
+import { focusItemsCurateTemplate } from "./focus-items-curate-template";
+import { systemRoleTemplate } from "./system-role-template";
 
-// Configure Nunjucks with autoescape disabled for prompt text
-const templatesDir = path.join(process.cwd(), "lib/prompts/templates");
-const env = nunjucks.configure(templatesDir, {
-  autoescape: false,
-  noCache: true,
-});
+function renderTemplate<T extends object>(template: string, ctx: T): string {
+  return nunjucks.renderString(template, ctx);
+}
 
 export function renderRoleSystemPrompt(ctx: RoleSystemPromptContext): string {
-  return env.render("system.role.md", ctx);
+  return renderTemplate(systemRoleTemplate, ctx);
 }
 
 export function renderAnswerSelectedResource(ctx: AnswerSelectedResourceContext): string {
-  return env.render("answer.selected-resource.md", ctx);
+  return renderTemplate(answerSelectedResourceTemplate, ctx);
 }
 
 export function renderFocusItemsCurate(ctx: FocusItemsCurateContext): string {
-  return env.render("focus-items.curate.md", ctx);
+  return renderTemplate(focusItemsCurateTemplate, ctx);
 }

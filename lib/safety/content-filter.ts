@@ -63,6 +63,10 @@ function getOpenAiApiKey(): string | undefined {
   return apiKey || undefined;
 }
 
+function isOpenAiModerationEnabled(): boolean {
+  return process.env.OPENAI_MODERATION_ENABLED?.trim() !== "0";
+}
+
 function getUserTextParts(messages: unknown): string[] {
   if (!Array.isArray(messages)) {
     return [];
@@ -104,7 +108,7 @@ function hasBlockedModerationCategory(result: unknown): boolean {
 async function inspectOpenAiModeration(textParts: string[]): Promise<ContentFilterVerdict> {
   const input = textParts.map((text) => text.trim()).filter(Boolean);
   const apiKey = getOpenAiApiKey();
-  if (!apiKey || input.length === 0) {
+  if (!(isOpenAiModerationEnabled() && apiKey) || input.length === 0) {
     return { ok: true };
   }
 
@@ -122,16 +126,27 @@ async function inspectOpenAiModeration(textParts: string[]): Promise<ContentFilt
     });
 
     if (!response.ok) {
+      console.error("OpenAI moderation request failed.", {
+        status: response.status,
+        statusText: response.statusText,
+        body: (await response.text()).slice(0, 500),
+      });
       return { ok: false, reason: "moderation_unavailable" };
     }
 
     const body = (await response.json()) as { results?: unknown[] };
     if (!Array.isArray(body.results)) {
+      console.error("OpenAI moderation response was missing results.", {
+        body,
+      });
       return { ok: false, reason: "moderation_unavailable" };
     }
 
     return body.results.some(hasBlockedModerationCategory) ? { ok: false, reason: "moderation_flagged" } : { ok: true };
-  } catch {
+  } catch (error) {
+    console.error("OpenAI moderation request threw.", {
+      error: error instanceof Error ? error.message : String(error),
+    });
     return { ok: false, reason: "moderation_unavailable" };
   }
 }
